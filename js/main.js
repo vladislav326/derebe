@@ -14,6 +14,7 @@
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
+    window.__lenis = lenis;
   }
 
   // Anchor links go through Lenis
@@ -126,14 +127,21 @@
         // one continuous move: window opens on the pool, the camera pulls all the way back, then the page appears
         // one continuous move: the circle grows to the full screen while the camera pulls back
         const D = 3.4;
+        const media = $('.hero__media'), win = { p: 0 };
+        // the corners straighten exactly as the window reaches the edges
+        const drawWin = () => {
+          const q = 1 - win.p, half = Math.min(innerWidth, innerHeight) / 2;
+          media.style.setProperty('--ct', (50 * q).toFixed(3) + '%');
+          media.style.setProperty('--cx', (50 * q).toFixed(3) + '%');
+          media.style.setProperty('--cr', (half * Math.pow(q, .85)).toFixed(1) + 'px');
+        };
         tl.to('.mark--intro', { autoAlpha: 0, y: -20, scale: .92, duration: .5, ease: 'power2.in' })
           .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
           .addLabel('go', '-=.25')
-          .fromTo('.hero__media', { '--ct': '50%', '--cx': '50%' }, { '--ct': '0%', '--cx': '0%', duration: D * .72, ease: 'power3.inOut' }, 'go')
-          .to('.hero__media', { '--cr': '0px', duration: D * .4, ease: 'power2.in' }, 'go+=' + D * .32)
+          .fromTo(win, { p: 0 }, { p: 1, duration: D * .72, ease: 'power3.inOut', onUpdate: drawWin }, 'go')
           .fromTo(heroImg, { scale: zoomScale() + .15 }, { scale: 1, duration: D, ease: 'power2.inOut' }, 'go')
           .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: D * .7, ease: 'power3.inOut' }, 'go+=' + D * .12)
-          .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: D * .5, ease: 'power1.inOut' }, 'go+=' + D * .2)
+          .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: .3 }, 'go+=' + D * .72)
           .to('.hero__shade', { autoAlpha: 1, duration: D * .5, ease: 'power1.inOut' }, 'go+=' + D * .4)
           .to('.hero__meta', { autoAlpha: 1, y: 0, duration: .9, ease: 'power3.out' }, 'go+=' + D * .72)
           .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=' + D * .78)
@@ -186,7 +194,23 @@
     }
   });
 
+  /* ---------- Back to top ---------- */
+  const up = document.createElement('button');
+  up.className = 'to-top'; up.type = 'button'; up.setAttribute('aria-label', 'Нагоре');
+  up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(up);
+  up.addEventListener('click', () => lenis ? lenis.scrollTo(0, { duration: 1.8 }) : window.scrollTo({ top: 0, behavior: 'smooth' }));
+  ScrollTrigger.create({ start: () => innerHeight * 1.2, end: 'max',
+    onToggle: self => up.classList.toggle('is-shown', self.isActive) });
+
   if (reduce) return;
+
+  /* ---------- Images unveil as they enter (as on sunssite) ---------- */
+  document.documentElement.classList.add('mo');
+  const unveil = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); unveil.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .01 });
+  $$('.cols figure, .rooms__img, .story, .num').forEach(el => { el.classList.add(el.matches('.num') ? 'mo-line' : 'mo-img'); unveil.observe(el); });
 
   /* ---------- Hero ---------- */
   if (ZOOM) {
@@ -396,4 +420,95 @@
       document.querySelector('.nav a[href="#zapitvane"]').click();
     });
   }
+})();
+
+/* ---------- Lightbox: photos open over a soft blur ---------- */
+(() => {
+  const items = [...document.querySelectorAll('.hcard:not(.hcard--end), .cols figure, .rooms__img, .story')]
+    .filter(f => f.querySelector('img'));
+  if (!items.length) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box = document.createElement('div');
+  box.className = 'lb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Снимка');
+  box.innerHTML = `
+    <div class="lb__bg"></div>
+    <figure class="lb__fig"><img class="lb__img" alt=""><figcaption class="lb__cap"></figcaption></figure>
+    <button class="lb__btn lb__close" type="button" aria-label="Затвори"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lb__btn lb__prev" type="button" aria-label="Предишна"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="lb__btn lb__next" type="button" aria-label="Следваща"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="lb__count"></p>`;
+  document.body.appendChild(box);
+  const img = box.querySelector('.lb__img'), cap = box.querySelector('.lb__cap'), count = box.querySelector('.lb__count'), fig = box.querySelector('.lb__fig');
+  let i = -1, open = false, lastFocus = null;
+
+  const captionOf = f => {
+    const c = f.querySelector('figcaption, .hcard__cap, h3, p');
+    return (c ? c.textContent : f.querySelector('img').alt || '').replace(/\s+/g, ' ').trim().replace(/^\d+\s*/, '');
+  };
+  function fill(k) {
+    i = (k + items.length) % items.length;
+    const src = items[i].querySelector('img');
+    img.src = src.currentSrc || src.src; img.alt = src.alt || '';
+    cap.textContent = captionOf(items[i]);
+    count.textContent = `${i + 1} / ${items.length}`;
+  }
+  // the photo grows out of its place on the page
+  function show(k) {
+    lastFocus = document.activeElement;
+    fill(k); open = true;
+    gsap.to('.cursor', { scale: 0, duration: .3 });
+    window.__lenis && window.__lenis.stop();
+    box.classList.add('is-open');
+    const from = items[i].querySelector('img').getBoundingClientRect();
+    const go = () => {
+      const to = img.getBoundingClientRect();
+      gsap.set(box.querySelectorAll('.lb__btn, .lb__count, .lb__cap'), { autoAlpha: 0 });
+      gsap.fromTo('.lb__bg', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ease: 'power2.out' });
+      if (!reduce && to.width) gsap.fromTo(img, {
+        x: from.left + from.width / 2 - (to.left + to.width / 2), y: from.top + from.height / 2 - (to.top + to.height / 2),
+        scaleX: from.width / to.width, scaleY: from.height / to.height
+      }, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .9, ease: 'expo.out' });
+      gsap.to(box.querySelectorAll('.lb__btn, .lb__count, .lb__cap'), { autoAlpha: 1, duration: .5, delay: .35 });
+      box.querySelector('.lb__close').focus({ preventScroll: true });
+    };
+    img.complete ? go() : img.addEventListener('load', go, { once: true });
+  }
+  function hide() {
+    if (!open) return; open = false;
+    const to = items[i].querySelector('img').getBoundingClientRect(), now = img.getBoundingClientRect();
+    gsap.to(box.querySelectorAll('.lb__btn, .lb__count, .lb__cap'), { autoAlpha: 0, duration: .2 });
+    gsap.to('.lb__bg', { autoAlpha: 0, duration: .5, ease: 'power2.inOut' });
+    const onScreen = to.bottom > 0 && to.top < innerHeight;
+    gsap.to(img, onScreen && !reduce ? {
+      x: to.left + to.width / 2 - (now.left + now.width / 2), y: to.top + to.height / 2 - (now.top + now.height / 2),
+      scaleX: to.width / now.width, scaleY: to.height / now.height, duration: .6, ease: 'expo.inOut'
+    } : { autoAlpha: 0, duration: .3 }, );
+    gsap.delayedCall(onScreen && !reduce ? .6 : .35, () => {
+      box.classList.remove('is-open'); gsap.set(img, { clearProps: 'all' });
+      window.__lenis && window.__lenis.start();
+      lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+    });
+  }
+  function step(d) {
+    gsap.to(fig, { autoAlpha: 0, x: -30 * d, duration: .22, ease: 'power2.in', onComplete: () => {
+      fill(i + d);
+      const go = () => gsap.fromTo(fig, { autoAlpha: 0, x: 30 * d }, { autoAlpha: 1, x: 0, duration: .45, ease: 'expo.out' });
+      img.complete ? go() : img.addEventListener('load', go, { once: true });
+    } });
+  }
+  items.forEach((f, k) => { f.style.cursor = f.style.cursor || ''; f.addEventListener('click', () => show(k)); });
+  box.querySelector('.lb__close').addEventListener('click', hide);
+  box.querySelector('.lb__bg').addEventListener('click', hide);
+  box.querySelector('.lb__prev').addEventListener('click', () => step(-1));
+  box.querySelector('.lb__next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', e => {
+    if (!open) return;
+    if (e.key === 'Escape') hide();
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+  // swipe on phones
+  let sx = 0;
+  box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
 })();
