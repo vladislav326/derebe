@@ -754,3 +754,11 @@ html{overflow-y:scroll}
 @media (orientation:portrait){[data-hero="zoom"] .hero__shade{background:
   linear-gradient(180deg,rgba(14,18,22,.55) 0%,rgba(14,18,22,.3) 30%,rgba(14,18,22,0) 46%),
   linear-gradient(0deg,rgba(24,28,34,.62) 0%,rgba(24,28,34,.1) 40%,rgba(24,28,34,0) 55%)}}
+
+/* v10 · one background for every light section: almost white, slightly greyed ("dirty" white) */
+:root{--paper:#F3F2EE;--paper-2:#EAE8E3}
+body,.manifesto,.house,.rooms,.place,.info,[data-hero="zoom"] .hero{background:var(--paper)}
+.info__grid li{background:var(--paper-2);border-color:transparent}
+.nav.is-solid{background:rgba(243,242,238,.88)}
+.form{background:var(--paper)}
+.place+.info{padding-top:calc(var(--sec-y) * .35)}
