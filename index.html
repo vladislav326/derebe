@@ -78,23 +78,25 @@
         <div class="hero__shade"></div>
       </div>
 
-      <div class="hero__content">
-        <p class="eyebrow hero__eyebrow"><span>Черни връх · Източна Стара планина</span></p>
-        <h1 class="hero__title">
-          <span class="ln"><span>Потопи се</span></span>
-          <span class="ln"><span><em>в гледката.</em></span></span>
-        </h1>
-      </div>
-
-      <div class="hero__hint" aria-hidden="true"><span>Скролни</span><i></i></div>
+      <h1 class="hero__name" aria-label="Деребеевата къща">
+        <span class="hn hn--a"><span>Деребеевата</span></span>
+        <span class="hn hn--b"><span><em>къща</em></span></span>
+      </h1>
+      <p class="hero__meta">Черни връх · Източна Стара планина<br>16 места · 5 спални · плувно езеро 10×4 м</p>
 
       <div class="hero__bottom">
-        <ul class="facts">
-          <li><b>16</b><span>места за гости</span></li>
-          <li><b>5</b><span>спални в две крила</span></li>
-          <li><b>10×4</b><span>м плувно езеро</span></li>
-        </ul>
-        <div class="hero__scroll"><span>Скролни</span><i></i></div>
+        <div class="hero__cta">
+          <p class="hero__lead">Потопи се <em>в гледката.</em></p>
+          <form class="book" novalidate aria-label="Провери свободни дати">
+            <label class="book__f"><span>Пристигане</span><input type="date" name="from"></label>
+            <label class="book__f"><span>Заминаване</span><input type="date" name="to"></label>
+            <label class="book__f book__f--g"><span>Гости</span>
+              <select name="guests"><option>2</option><option>4</option><option>6</option><option>8</option><option selected>10</option><option>12</option><option>14</option><option>16</option></select>
+            </label>
+            <button class="book__go" type="submit">Провери датите<i aria-hidden="true">→</i></button>
+          </form>
+          <p class="book__note">Директно от домакините, без посредници · <a href="tel:+359876728018">0876 728 018</a></p>
+        </div>
       </div>
     </section>
 

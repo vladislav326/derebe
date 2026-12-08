@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/zoom", "destination": "/index-zoom.html" }
+  ]
+}

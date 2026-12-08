@@ -58,23 +58,41 @@
     : { '--ct': '28%', '--cx': '36%', '--cr': '999px' };
 
   gsap.set('.hero__media', { '--ct': '50%', '--cx': '50%', '--cr': '999px' });
-  gsap.set(heroImg, { scale: 1.3 });
-  gsap.set('.hero__title .ln > span, .hero__eyebrow span', { yPercent: 110 });
+  gsap.set(heroImg, { scale: ZOOM ? zoomScale() + .12 : 1.3 });
+  if (!ZOOM) gsap.set('.hero__title .ln > span, .hero__eyebrow span', { yPercent: 110 });
   gsap.set('.hero__bottom', { autoAlpha: 0, y: 20 });
   gsap.set('.nav', { yPercent: -100, autoAlpha: 0 });
 
-  let zoomST = null;
-  // After the intro, the zoom-out plays by itself unless the visitor scrolls first
-  function autoZoom() {
-    if (!ZOOM || !zoomST || !lenis) return;
-    if ((window.scrollY || 0) > 4) return;
-    lenis.scrollTo(zoomST.end, { duration: 5.5, easing: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 });
+  // Zoom hero: the name starts as one line in the middle, then each word travels to its corner
+  const nameA = $('.hn--a'), nameB = $('.hn--b');
+  let spread = 0;
+  function nameStart() {
+    gsap.set([nameA, nameB], { x: 0, y: 0, scale: 1 });
+    const fs = parseFloat(getComputedStyle($('.hero__name')).fontSize);
+    const ra = nameA.getBoundingClientRect(), rb = nameB.getBoundingClientRect();
+    const s = Math.min(.82, (portrait() ? 40 : Math.min(84, innerWidth * .056)) / fs);
+    const gap = fs * s * .28, W = s * (ra.width + rb.width) + gap;
+    const cx = innerWidth / 2, cy = innerHeight / 2 + (portrait() ? 40 : 60);
+    spread = Math.min(innerWidth * .06, 90);
+    gsap.set(nameA, { x: cx - W / 2 + s * ra.width / 2 - (ra.left + ra.width / 2), y: cy - (ra.top + ra.height / 2), scale: s });
+    gsap.set(nameB, { x: cx + W / 2 - s * rb.width / 2 - (rb.left + rb.width / 2), y: cy - (rb.top + rb.height / 2), scale: s });
   }
+  if (ZOOM) {
+    gsap.set('.hn > span', { yPercent: 115 });
+    gsap.set('.hero__meta', { autoAlpha: 0, y: 12 });
+    gsap.set('.hero__shade', { autoAlpha: 0 });
+    fontsReady.then(() => {
+      nameStart();
+      gsap.to('.hn > span', { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: .12, delay: .5 });
+    });
+  }
+
+  let heroScroll = null;
   function finishIntro() {
-    if (ZOOM) setTimeout(autoZoom, 1400);
     document.body.classList.remove('is-loading');
     $('.intro').remove();
     lenis && lenis.start();
+    heroScroll && heroScroll();
     ScrollTrigger.refresh();
     // Ken Burns
     if (!reduce && !ZOOM) gsap.to(heroImg, { scale: 1.08, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 });
@@ -105,18 +123,35 @@
     // Part 2: the mist parts, a window opens onto the clear view, then fills the screen
     function reveal() {
       const tl = gsap.timeline({ onComplete: finishIntro });
+      if (ZOOM) {
+        // one continuous move: window opens on the pool, the camera pulls all the way back, then the page appears
+        tl.to('.mark--intro', { autoAlpha: 0, y: -24, scale: .9, duration: .7, ease: 'power3.in' })
+          .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
+          .addLabel('open', '-=.15')
+          .to(nameA, { x: '-=' + spread, duration: 1.2, ease: 'power3.inOut' }, 'open')
+          .to(nameB, { x: '+=' + spread, duration: 1.2, ease: 'power3.inOut' }, 'open')
+          .to('.hero__media', { ...windowClip(), duration: 1.2, ease: 'expo.out' }, 'open')
+          .to(heroImg, { scale: zoomScale(), duration: 1.2, ease: 'power2.out' }, 'open')
+          .addLabel('go', '+=.1')
+          .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.8, ease: 'expo.inOut' }, 'go')
+          .to('.hero__media', { '--cr': '0px', duration: 1.6, ease: 'power3.inOut' }, 'go')
+          .to(heroImg, { scale: 1, duration: 3.6, ease: 'power2.inOut' }, 'go')
+          .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: 2.2, ease: 'expo.inOut' }, 'go+=.2')
+          .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 'go+=.3')
+          .to('.hero__shade', { autoAlpha: 1, duration: 1.6, ease: 'power1.inOut' }, 'go+=1')
+          .to('.hero__meta', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=2.3')
+          .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 'go+=2.5')
+          .to('.nav', { yPercent: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' }, 'go+=2.6');
+        return;
+      }
       tl.to('.intro__center', { autoAlpha: 0, y: -30, scale: .96, duration: .8, ease: 'power3.in' })
         .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
         .to('.hero__media', { ...windowClip(), duration: 1.1, ease: 'expo.out' }, '-=.15')
         .to(heroImg, { scale: 1.18, duration: 1.1, ease: 'expo.out' }, '<')
         .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.6, ease: 'expo.inOut' }, '+=.25')
         .to('.hero__media', { '--cr': '0px', duration: 1.5, ease: 'power3.inOut' }, '<')
-        .to(heroImg, { scale: ZOOM ? zoomScale() : 1, duration: 1.9, ease: 'expo.inOut' }, '<')
+        .to(heroImg, { scale: 1, duration: 1.9, ease: 'expo.inOut' }, '<')
         .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, '<+.3');
-      if (ZOOM) {
-        tl.to('.hero__hint', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=.5');
-        return;
-      }
       tl.to('.hero__eyebrow span', { yPercent: 0, duration: 1, ease: 'expo.out' }, '-=.7')
         .to('.hero__title .ln > span', { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: .12 }, '<+.1')
         .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, '<+.4')
@@ -134,7 +169,7 @@
   const nav = $('.nav');
   const fab = $('.call-fab');
   ScrollTrigger.create({
-    start: () => ZOOM ? innerHeight * 1.7 : innerHeight * 0.85,
+    start: () => innerHeight * 0.85,
     onEnter: () => { nav.classList.add('is-solid'); fab.classList.add('is-visible'); },
     onLeaveBack: () => { nav.classList.remove('is-solid'); fab.classList.remove('is-visible'); },
   });
@@ -148,7 +183,7 @@
   ScrollTrigger.create({
     onUpdate: self => {
       const y = self.scroll();
-      const far = ZOOM ? innerHeight * 2.8 : innerHeight;
+      const far = innerHeight;
       if (!menu.classList.contains('is-open')) nav.classList.toggle('is-hidden', y > far && y > lastY + 2);
       if (y < lastY - 2) nav.classList.remove('is-hidden');
       lastY = y;
@@ -159,23 +194,14 @@
 
   /* ---------- Hero ---------- */
   if (ZOOM) {
-    // Pinned: pull back from the infinity edge → full view + title → the photo settles into a card and the site appears
-    gsap.set('.hero__shade', { autoAlpha: 0 });
-    const z = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=160%', pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true }
-    });
-    z.to('.hero__hint', { autoAlpha: 0, y: -10, duration: .06 }, 0)
-      .fromTo(heroImg, { scale: () => zoomScale() }, { scale: 1, duration: .62, ease: 'power2.inOut' }, 0)
-      .to('.hero__shade', { autoAlpha: 1, duration: .3 }, .32)
-      .to('.hero__eyebrow span', { yPercent: 0, duration: .14, ease: 'power2.out' }, .42)
-      .to('.hero__title .ln > span', { yPercent: 0, duration: .18, stagger: .05, ease: 'power2.out' }, .45)
-      .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: .14 }, .55)
-      .to('.hero', { '--kt': () => (portrait() ? 76 : 88) + 'px', '--kx': () => (portrait() ? 12 : 28) + 'px', '--kb': () => (portrait() ? 12 : 28) + 'px', '--kr': '22px', duration: .26, ease: 'power2.inOut' }, .72)
-      .to('.nav', { yPercent: 0, autoAlpha: 1, duration: .14 }, .74)
-      .call(() => nav.classList.toggle('is-ink', z.scrollTrigger.direction > 0), null, .73)
-      .to({}, { duration: .04 });
-    zoomST = z.scrollTrigger;
+    // after the intro: on scroll the words drift apart and the view slides away
+    heroScroll = () => {
+      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+        .to('.hero__parallax', { yPercent: 18 }, 0)
+        .to(nameA, { xPercent: -14 }, 0)
+        .to(nameB, { xPercent: 14 }, 0)
+        .to('.hero__meta, .hero__bottom', { autoAlpha: 0, y: -40, duration: .45 }, 0);
+    };
   } else
   gsap.to('.hero__parallax', {
     yPercent: 18, ease: 'none',
@@ -359,4 +385,19 @@
   form.addEventListener('input', e => e.target.classList.remove('is-invalid'));
   form.addEventListener('submit', e => e.preventDefault());
   show(0);
+
+  // hero booking bar: carries the dates and guests into the inquiry form
+  const book = document.querySelector('.book');
+  if (book) {
+    const bf = book.querySelector('[name=from]'), bt = book.querySelector('[name=to]');
+    bf.min = today; bt.min = today;
+    bf.addEventListener('change', () => { bt.min = bf.value; if (bt.value && bt.value <= bf.value) bt.value = ''; });
+    book.addEventListener('submit', e => {
+      e.preventDefault();
+      from.value = bf.value; to.min = bf.value || today; to.value = bt.value;
+      form.querySelector('[name=guests]').value = book.querySelector('[name=guests]').value;
+      show(bf.value && bt.value ? 1 : 0);
+      document.querySelector('.nav a[href="#zapitvane"]').click();
+    });
+  }
 })();
