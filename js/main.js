@@ -83,7 +83,7 @@
     gsap.set('.hero__shade', { autoAlpha: 0 });
     fontsReady.then(() => {
       nameStart();
-      gsap.to('.hn > span', { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: .12, delay: .5 });
+      gsap.to('.hn > span', { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: .1, delay: .15 });
     });
   }
 
@@ -117,6 +117,7 @@
       .to('.intro__bg', { scale: 1.02, duration: 3.2, ease: 'power1.out' }, 0)
       .from('.intro__foot', { autoAlpha: 0, duration: 1 }, 1.2);
 
+    if (ZOOM) intro.timeScale(1.7);
     Promise.all([imgReady, fontsReady, new Promise(r => intro.eventCallback('onComplete', r))])
       .then(reveal);
 
@@ -125,23 +126,23 @@
       const tl = gsap.timeline({ onComplete: finishIntro });
       if (ZOOM) {
         // one continuous move: window opens on the pool, the camera pulls all the way back, then the page appears
-        tl.to('.mark--intro', { autoAlpha: 0, y: -24, scale: .9, duration: .7, ease: 'power3.in' })
+        tl.to('.mark--intro', { autoAlpha: 0, y: -24, scale: .9, duration: .45, ease: 'power3.in' })
           .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
-          .addLabel('open', '-=.15')
-          .to(nameA, { x: '-=' + spread, duration: 1.2, ease: 'power3.inOut' }, 'open')
-          .to(nameB, { x: '+=' + spread, duration: 1.2, ease: 'power3.inOut' }, 'open')
-          .to('.hero__media', { ...windowClip(), duration: 1.2, ease: 'expo.out' }, 'open')
-          .to(heroImg, { scale: zoomScale(), duration: 1.2, ease: 'power2.out' }, 'open')
-          .addLabel('go', '+=.1')
-          .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.8, ease: 'expo.inOut' }, 'go')
-          .to('.hero__media', { '--cr': '0px', duration: 1.6, ease: 'power3.inOut' }, 'go')
-          .to(heroImg, { scale: 1, duration: 3.6, ease: 'power2.inOut' }, 'go')
-          .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: 2.2, ease: 'expo.inOut' }, 'go+=.2')
+          .addLabel('open', '-=.2')
+          .to(nameA, { x: '-=' + spread, duration: .9, ease: 'power3.inOut' }, 'open')
+          .to(nameB, { x: '+=' + spread, duration: .9, ease: 'power3.inOut' }, 'open')
+          .to('.hero__media', { ...windowClip(), duration: .9, ease: 'expo.out' }, 'open')
+          .to(heroImg, { scale: zoomScale(), duration: .9, ease: 'power2.out' }, 'open')
+          .addLabel('go', '-=.15')
+          .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.5, ease: 'expo.inOut' }, 'go')
+          .to('.hero__media', { '--cr': '0px', duration: 1.3, ease: 'power3.inOut' }, 'go')
+          .to(heroImg, { scale: 1, duration: 3.2, ease: 'power2.inOut' }, 'go')
+          .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: 2, ease: 'expo.inOut' }, 'go+=.1')
           .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 'go+=.3')
           .to('.hero__shade', { autoAlpha: 1, duration: 1.6, ease: 'power1.inOut' }, 'go+=1')
-          .to('.hero__meta', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=2.3')
-          .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 'go+=2.5')
-          .to('.nav', { yPercent: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' }, 'go+=2.6');
+          .to('.hero__meta', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=2')
+          .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 'go+=2.2')
+          .to('.nav', { yPercent: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' }, 'go+=2.3');
         return;
       }
       tl.to('.intro__center', { autoAlpha: 0, y: -30, scale: .96, duration: .8, ease: 'power3.in' })
@@ -200,7 +201,7 @@
         .to('.hero__parallax', { yPercent: 18 }, 0)
         .to(nameA, { xPercent: -14 }, 0)
         .to(nameB, { xPercent: 14 }, 0)
-        .to('.hero__meta, .hero__bottom', { autoAlpha: 0, y: -40, duration: .45 }, 0);
+        .to('.hero__meta, .hero__bottom', { y: -60, duration: .45 }, 0);
     };
   } else
   gsap.to('.hero__parallax', {

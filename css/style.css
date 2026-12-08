@@ -663,3 +663,8 @@ body{background:#FFFCFC}
 .nav .btn--small{padding:13px 24px}
 .menu a{gap:0}
 @media (max-width:640px){.nav{top:10px;left:12px;right:12px}}
+
+/* v6.1 · name scales with the screen height too, and starts below the floating nav */
+[data-hero="zoom"] .hero{--hn:min(9.4vw,20vh,172px);--top:calc(14px + 58px + max(20px,3.2vh))}
+@media (max-width:1100px){[data-hero="zoom"] .hero{--hn:min(12.6vw,17vh,140px)}}
+@media (max-width:640px){[data-hero="zoom"] .hero{--hn:min(13.6vw,9vh)}}
