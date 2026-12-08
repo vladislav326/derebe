@@ -723,3 +723,21 @@ body{background:#FFFCFC}
 /* v7.2 · keep the desktop scrollbar during the intro, so the page width never changes at the end */
 html.lenis.lenis-stopped{overflow:auto}
 html{overflow-y:scroll}
+
+/* v7.3 · greens from their photos instead of the pink-lilac-blue gradient */
+:root{--leaf:#4E9A2E;--lime:#8DC63F}
+.progress{background:linear-gradient(90deg,var(--leaf),var(--lime))}
+.form__progress span{background:linear-gradient(90deg,var(--leaf),var(--lime))}
+.footer__word em{background:linear-gradient(90deg,var(--lime),#5DB648 55%,var(--leaf));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* v8 · "Полезно" (their "Спестете време" page) */
+.info{padding-block:var(--sec-y);background:#fff}
+.info__head{max-width:760px;margin-bottom:clamp(40px,5vw,72px)}
+.info__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px)}
+.info__grid li{display:flex;flex-direction:column;gap:10px;padding:clamp(22px,2.2vw,32px);border-radius:18px;background:var(--blush);border:1px solid rgba(217,87,122,.08);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.info__grid li:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(35,40,45,.08)}
+.info__grid b{font:400 clamp(22px,1.9vw,30px)/1.1 var(--serif);color:var(--ink)}
+.info__grid span{font:500 14px/1.55 var(--sans);opacity:.78}
+.info__grid li:nth-child(1) b,.info__grid li:nth-child(2) b{color:var(--rose)}
+@media (max-width:1100px){.info__grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.info__grid{grid-template-columns:1fr}}

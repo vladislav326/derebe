@@ -32,6 +32,7 @@
 
   /* ---------- Mobile menu ---------- */
   const burger = $('.nav__burger'), menu = $('.menu');
+  window.__closeMenu = () => closeMenu();
   function closeMenu() {
     menu.classList.remove('is-open');
     burger.setAttribute('aria-expanded', 'false');
@@ -116,8 +117,7 @@
       .to('.mark--intro .mark__water', { strokeDashoffset: 0, duration: 1, ease: 'power2.out', stagger: .15 }, 1.1)
       .to('.intro__word span', { y: 0, duration: 1.2, ease: 'expo.out' }, 0.7)
       .to('.intro__sub span', { y: 0, duration: 1.1, ease: 'expo.out' }, 0.95)
-      .to('.intro__bg', { scale: 1.02, duration: 3.2, ease: 'power1.out' }, 0)
-      .from('.intro__foot', { autoAlpha: 0, duration: 1 }, 1.2);
+      .to('.intro__bg', { scale: 1.02, duration: 3.2, ease: 'power1.out' }, 0);
 
     if (ZOOM) intro.timeScale(1.7);
     Promise.all([imgReady, fontsReady, new Promise(r => intro.eventCallback('onComplete', r))])
@@ -139,7 +139,6 @@
           media.style.setProperty('--cr', (half * Math.pow(q, .85)).toFixed(1) + 'px');
         };
         tl.to('.mark--intro', { autoAlpha: 0, y: -20, scale: .92, duration: .5, ease: 'power2.in' })
-          .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
           .addLabel('go', '-=.25')
           .fromTo(win, { p: 0 }, { p: 1, duration: D * .72, ease: 'power3.inOut', onUpdate: drawWin }, 'go')
           .fromTo(heroImg, { scale: zoomScale() + .15 }, { scale: 1, duration: D, ease: 'power2.inOut' }, 'go')
@@ -152,7 +151,6 @@
         return;
       }
       tl.to('.intro__center', { autoAlpha: 0, y: -30, scale: .96, duration: .8, ease: 'power3.in' })
-        .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
         .to('.hero__media', { ...windowClip(), duration: 1.1, ease: 'expo.out' }, '-=.15')
         .to(heroImg, { scale: 1.18, duration: 1.1, ease: 'expo.out' }, '<')
         .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.6, ease: 'expo.inOut' }, '+=.25')
@@ -242,7 +240,7 @@
       scrollTrigger: { trigger: h, start: 'top 85%' }
     });
   });
-  $$('.eyebrow.num, .lead, .chips, .wings, .amen, .places li, .phones, .form, .maplink').forEach(el => {
+  $$('.eyebrow.num, .lead, .chips, .wings, .amen, .places li, .info__grid li, .phones, .form, .maplink').forEach(el => {
     gsap.from(el, {
       y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out',
       scrollTrigger: { trigger: el, start: 'top 90%' }
@@ -521,6 +519,13 @@
       img.complete ? go() : img.addEventListener('load', go, { once: true });
     } });
   }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-gallery]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    window.__closeMenu && window.__closeMenu();
+    show(0);
+  }, true);
   items.forEach((f, k) => { f.style.cursor = f.style.cursor || ''; f.addEventListener('click', () => show(k)); });
   box.querySelector('.lb__close').addEventListener('click', hide);
   box.querySelector('.lb__bg').addEventListener('click', hide);
