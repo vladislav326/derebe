@@ -741,3 +741,7 @@ html{overflow-y:scroll}
 .info__grid li:nth-child(1) b,.info__grid li:nth-child(2) b{color:var(--rose)}
 @media (max-width:1100px){.info__grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.info__grid{grid-template-columns:1fr}}
+
+/* v9 · hero photo: the house above the pool; the pull-back starts on the water */
+[data-hero="zoom"] .hero__img{object-position:50% 88%;transform-origin:58% 80%}
+@media (orientation:portrait){[data-hero="zoom"] .hero__img{object-position:66% 50%;transform-origin:66% 78%}}
