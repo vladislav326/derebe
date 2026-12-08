@@ -745,11 +745,12 @@ html{overflow-y:scroll}
 [data-hero="zoom"] .hero__img{object-position:50% 88%;transform-origin:58% 80%}
 @media (orientation:portrait){[data-hero="zoom"] .hero__img{object-position:66% 50%;transform-origin:66% 78%}}
 
-/* v9.1 · legible meta over the busy pergola */
-.hero__meta{
-  padding:9px 16px;border-radius:14px;font-weight:600;opacity:1;
-  background:rgba(18,22,26,.38);border:1px solid rgba(255,255,255,.16);
-  backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);
-  text-shadow:none;margin-top:6px;
-}
-@media (max-width:640px){.hero__meta{font-size:10.5px;padding:8px 12px;letter-spacing:.12em}}
+/* v9.2 · meta reads without a box: the photo itself is darkened softly behind the name */
+.hero__meta{font-weight:600;opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45)}
+[data-hero="zoom"] .hero__shade{background:
+  radial-gradient(ellipse 62% 48% at 18% 24%,rgba(14,18,22,.5) 0%,rgba(14,18,22,.22) 55%,rgba(14,18,22,0) 100%),
+  linear-gradient(180deg,rgba(24,28,34,.42) 0%,rgba(24,28,34,.06) 36%,rgba(24,28,34,0) 55%),
+  linear-gradient(0deg,rgba(24,28,34,.6) 0%,rgba(24,28,34,.1) 40%,rgba(24,28,34,0) 55%)}
+@media (orientation:portrait){[data-hero="zoom"] .hero__shade{background:
+  linear-gradient(180deg,rgba(14,18,22,.55) 0%,rgba(14,18,22,.3) 30%,rgba(14,18,22,0) 46%),
+  linear-gradient(0deg,rgba(24,28,34,.62) 0%,rgba(24,28,34,.1) 40%,rgba(24,28,34,0) 55%)}}
