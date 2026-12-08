@@ -46,7 +46,7 @@ body{
   font-family:var(--sans);font-size:clamp(16px,1.15vw,18px);line-height:1.6;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-body.is-loading{overflow:hidden}
+@media (hover:none){body.is-loading{overflow:hidden}}
 img{display:block;max-width:100%}
 a{color:inherit}
 em{font-style:italic}
@@ -719,3 +719,7 @@ body{background:#FFFCFC}
 @media (max-width:640px){.lb__prev,.lb__next{top:auto;bottom:18px;margin:0}.lb__cap{font-size:17px}}
 .rooms__img,.story{cursor:zoom-in}
 @media (hover:none){.hcard,.cols figure{cursor:pointer}}
+
+/* v7.2 · keep the desktop scrollbar during the intro, so the page width never changes at the end */
+html.lenis.lenis-stopped{overflow:auto}
+html{overflow-y:scroll}

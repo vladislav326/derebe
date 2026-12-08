@@ -15,6 +15,9 @@
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
     window.__lenis = lenis;
+    // the scrollbar stays visible during the intro, but the page must not move
+    const pin = () => { if (document.body.classList.contains('is-loading') && window.scrollY) window.scrollTo(0, 0); };
+    addEventListener('scroll', pin, { passive: true });
   }
 
   // Anchor links go through Lenis
