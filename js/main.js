@@ -58,14 +58,13 @@
     : { '--ct': '28%', '--cx': '36%', '--cr': '999px' };
 
   gsap.set('.hero__media', { '--ct': '50%', '--cx': '50%', '--cr': '999px' });
-  gsap.set(heroImg, { scale: ZOOM ? zoomScale() + .12 : 1.3 });
+  gsap.set(heroImg, { scale: ZOOM ? zoomScale() + .15 : 1.3 });
   if (!ZOOM) gsap.set('.hero__title .ln > span, .hero__eyebrow span', { yPercent: 110 });
   gsap.set('.hero__bottom', { autoAlpha: 0, y: 20 });
   gsap.set('.nav', { yPercent: -100, autoAlpha: 0 });
 
   // Zoom hero: the name starts as one line in the middle, then each word travels to its corner
   const nameA = $('.hn--a'), nameB = $('.hn--b');
-  let spread = 0;
   function nameStart() {
     gsap.set([nameA, nameB], { x: 0, y: 0, scale: 1 });
     const fs = parseFloat(getComputedStyle($('.hero__name')).fontSize);
@@ -73,7 +72,6 @@
     const s = Math.min(.82, (portrait() ? 40 : Math.min(84, innerWidth * .056)) / fs);
     const gap = fs * s * .28, W = s * (ra.width + rb.width) + gap;
     const cx = innerWidth / 2, cy = innerHeight / 2 + (portrait() ? 40 : 60);
-    spread = Math.min(innerWidth * .06, 90);
     gsap.set(nameA, { x: cx - W / 2 + s * ra.width / 2 - (ra.left + ra.width / 2), y: cy - (ra.top + ra.height / 2), scale: s });
     gsap.set(nameB, { x: cx + W / 2 - s * rb.width / 2 - (rb.left + rb.width / 2), y: cy - (rb.top + rb.height / 2), scale: s });
   }
@@ -126,23 +124,20 @@
       const tl = gsap.timeline({ onComplete: finishIntro });
       if (ZOOM) {
         // one continuous move: window opens on the pool, the camera pulls all the way back, then the page appears
-        tl.to('.mark--intro', { autoAlpha: 0, y: -24, scale: .9, duration: .45, ease: 'power3.in' })
+        // one continuous move: the circle grows to the full screen while the camera pulls back
+        const D = 3.4;
+        tl.to('.mark--intro', { autoAlpha: 0, y: -20, scale: .92, duration: .5, ease: 'power2.in' })
           .to('.intro__foot', { autoAlpha: 0, duration: .5 }, '<')
-          .addLabel('open', '-=.2')
-          .to(nameA, { x: '-=' + spread, duration: .9, ease: 'power3.inOut' }, 'open')
-          .to(nameB, { x: '+=' + spread, duration: .9, ease: 'power3.inOut' }, 'open')
-          .to('.hero__media', { ...windowClip(), duration: .9, ease: 'expo.out' }, 'open')
-          .to(heroImg, { scale: zoomScale(), duration: .9, ease: 'power2.out' }, 'open')
-          .addLabel('go', '-=.15')
-          .to('.hero__media', { '--ct': '0%', '--cx': '0%', duration: 1.5, ease: 'expo.inOut' }, 'go')
-          .to('.hero__media', { '--cr': '0px', duration: 1.3, ease: 'power3.inOut' }, 'go')
-          .to(heroImg, { scale: 1, duration: 3.2, ease: 'power2.inOut' }, 'go')
-          .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: 2, ease: 'expo.inOut' }, 'go+=.1')
-          .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 'go+=.3')
-          .to('.hero__shade', { autoAlpha: 1, duration: 1.6, ease: 'power1.inOut' }, 'go+=1')
-          .to('.hero__meta', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=2')
-          .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 'go+=2.2')
-          .to('.nav', { yPercent: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' }, 'go+=2.3');
+          .addLabel('go', '-=.25')
+          .fromTo('.hero__media', { '--ct': '50%', '--cx': '50%' }, { '--ct': '0%', '--cx': '0%', duration: D * .72, ease: 'power3.inOut' }, 'go')
+          .to('.hero__media', { '--cr': '0px', duration: D * .4, ease: 'power2.in' }, 'go+=' + D * .32)
+          .fromTo(heroImg, { scale: zoomScale() + .15 }, { scale: 1, duration: D, ease: 'power2.inOut' }, 'go')
+          .to([nameA, nameB], { x: 0, y: 0, scale: 1, duration: D * .7, ease: 'power3.inOut' }, 'go+=' + D * .12)
+          .to('.intro__bg, .intro__mist', { autoAlpha: 0, duration: D * .5, ease: 'power1.inOut' }, 'go+=' + D * .2)
+          .to('.hero__shade', { autoAlpha: 1, duration: D * .5, ease: 'power1.inOut' }, 'go+=' + D * .4)
+          .to('.hero__meta', { autoAlpha: 1, y: 0, duration: .9, ease: 'power3.out' }, 'go+=' + D * .72)
+          .to('.hero__bottom', { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 'go+=' + D * .78)
+          .to('.nav', { yPercent: 0, autoAlpha: 1, duration: .9, ease: 'expo.out' }, 'go+=' + D * .8);
         return;
       }
       tl.to('.intro__center', { autoAlpha: 0, y: -30, scale: .96, duration: .8, ease: 'power3.in' })
