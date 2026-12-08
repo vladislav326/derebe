@@ -282,44 +282,7 @@
     yPercent: 10, ease: 'none',
     scrollTrigger: { trigger: '.water', start: 'top bottom', end: 'bottom top', scrub: true }
   });
-  /* ---------- Ripple (desktop only) ---------- */
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 901px) and (hover: hover)', () => {
-    const disp = $('#ripple feDisplacementMap');
-    const turb = $('#ripple feTurbulence');
-    const main = $('.js-ripple');
-    const state = { s: 0, f: 0 };
-    const apply = () => {
-      disp.setAttribute('scale', state.s.toFixed(1));
-      turb.setAttribute('baseFrequency', `${(0.008 + state.f * 0.002).toFixed(4)} ${(0.03 + state.f * 0.006).toFixed(4)}`);
-    };
-    const enter = () => { main.classList.add('is-rippling'); gsap.to(state, { s: 22, duration: 1.2, ease: 'power2.out', onUpdate: apply }); };
-    const leave = () => gsap.to(state, { s: 0, duration: 1.2, ease: 'power2.out', onUpdate: apply, onComplete: () => main.classList.remove('is-rippling') });
-    const drift = gsap.to(state, { f: 1, duration: 4, yoyo: true, repeat: -1, ease: 'sine.inOut', onUpdate: apply, paused: true });
-    // decided from the real pointer position: mouseleave never fires when the page scrolls
-    // under a still mouse or when a photo opens on top, and the water kept moving
-    let px = -1, py = -1, on = false;
-    const check = () => {
-      const r = main.getBoundingClientRect();
-      const over = px >= r.left && px <= r.right && py >= r.top && py <= r.bottom && !document.querySelector('.lb.is-open');
-      if (over === on) return;
-      on = over;
-      if (on) { enter(); drift.play(); } else { leave(); drift.pause(); }
-    };
-    const move = e => { px = e.clientX; py = e.clientY; check(); };
-    const out = () => { px = py = -1; check(); };
-    addEventListener('mousemove', move, { passive: true });
-    document.addEventListener('mouseleave', out);
-    const tick = () => { if (on || px >= 0) check(); };
-    lenis ? lenis.on('scroll', tick) : addEventListener('scroll', tick, { passive: true });
-    document.addEventListener('lightbox', check);
-    return () => {
-      removeEventListener('mousemove', move); document.removeEventListener('mouseleave', out);
-      lenis ? lenis.off('scroll', tick) : removeEventListener('scroll', tick);
-      document.removeEventListener('lightbox', check);
-      main.classList.remove('is-rippling'); drift.kill();
-    };
-  });
 
   /* ---------- Horizontal gallery (desktop pin) ---------- */
   mm.add('(min-width: 901px)', () => {
@@ -480,8 +443,7 @@
     gsap.to('.cursor', { scale: 0, duration: .3 });
     window.__lenis && window.__lenis.stop();
     box.classList.add('is-open');
-    document.dispatchEvent(new Event('lightbox'));
-    const from = items[i].querySelector('img').getBoundingClientRect();
+        const from = items[i].querySelector('img').getBoundingClientRect();
     const go = () => {
       const to = img.getBoundingClientRect();
       gsap.set(box.querySelectorAll('.lb__btn, .lb__count, .lb__cap'), { autoAlpha: 0 });
@@ -507,8 +469,7 @@
     } : { autoAlpha: 0, duration: .3 }, );
     gsap.delayedCall(onScreen && !reduce ? .6 : .35, () => {
       box.classList.remove('is-open'); gsap.set(img, { clearProps: 'all' });
-      document.dispatchEvent(new Event('lightbox'));
-      window.__lenis && window.__lenis.start();
+            window.__lenis && window.__lenis.start();
       lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
     });
   }

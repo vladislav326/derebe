@@ -238,7 +238,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips li{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 18px;font:500 13px/1 var(--sans);letter-spacing:.04em}
 .water__main{--cv:0%;clip-path:inset(var(--cv) 0 0 0);position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:4px}
 .water__main img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
-.js-ripple.is-rippling img{filter:url(#ripple)}
 .water__lens{
   position:absolute;right:calc(var(--pad-x) + 7fr*0);right:clamp(20px,4vw,60px);bottom:calc(-1 * clamp(40px,6vw,90px));
   width:clamp(140px,17vw,260px);aspect-ratio:1;border-radius:50%;overflow:hidden;
@@ -745,3 +744,12 @@ html{overflow-y:scroll}
 /* v9 · hero photo: the house above the pool; the pull-back starts on the water */
 [data-hero="zoom"] .hero__img{object-position:50% 88%;transform-origin:58% 80%}
 @media (orientation:portrait){[data-hero="zoom"] .hero__img{object-position:66% 50%;transform-origin:66% 78%}}
+
+/* v9.1 · legible meta over the busy pergola */
+.hero__meta{
+  padding:9px 16px;border-radius:14px;font-weight:600;opacity:1;
+  background:rgba(18,22,26,.38);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);
+  text-shadow:none;margin-top:6px;
+}
+@media (max-width:640px){.hero__meta{font-size:10.5px;padding:8px 12px;letter-spacing:.12em}}
