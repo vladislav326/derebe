@@ -347,7 +347,7 @@
   }
 })();
 
-/* ---------- Multi-step inquiry form (demo, does not send) ---------- */
+/* ---------- Multi-step inquiry form: builds the message, sent via SMS / Viber / phone ---------- */
 (() => {
   const form = document.querySelector('.form');
   if (!form) return;
@@ -384,7 +384,32 @@
     next.hidden = done;
     next.textContent = n === steps.length - 2 ? 'Изпрати запитване' : 'Напред';
   }
-  next.addEventListener('click', () => { if (valid(steps[i])) show(i + 1); });
+  const fmt = v => v ? v.split('-').reverse().join('.') : '';
+  function message() {
+    const g = n => (form.querySelector(`[name=${n}]`) || {}).value || '';
+    const reason = (form.querySelector('[name=reason]:checked') || {}).value;
+    return [
+      'Здравейте! Запитване за Деребеевата къща:',
+      `Дати: ${fmt(g('from'))} – ${fmt(g('to'))}`,
+      `Гости: ${g('guests')}${reason ? ', повод: ' + reason : ''}`,
+      form.querySelector('[name=pets]').checked ? 'С домашен любимец.' : '',
+      `Име: ${g('name')}, тел: ${g('phone')}${g('email') ? ', ' + g('email') : ''}`,
+      g('note') ? `Бележка: ${g('note')}` : '',
+      'Каква е цената?'
+    ].filter(Boolean).join('\n');
+  }
+  const msgEl = form.querySelector('.js-msg');
+  const copyBtn = form.querySelector('.js-copy');
+  function prepare() {
+    const m = message();
+    msgEl.textContent = m;
+    form.querySelector('.js-sms').href = 'sms:+359876728018?&body=' + encodeURIComponent(m);
+  }
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(msgEl.textContent); copyBtn.textContent = 'Копирано ✓'; }
+    catch { const r = document.createRange(); r.selectNodeContents(msgEl); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  });
+  next.addEventListener('click', () => { if (valid(steps[i])) { if (i === steps.length - 2) prepare(); show(i + 1); } });
   prev.addEventListener('click', () => show(i - 1));
   form.addEventListener('input', e => e.target.classList.remove('is-invalid'));
   form.addEventListener('submit', e => e.preventDefault());
